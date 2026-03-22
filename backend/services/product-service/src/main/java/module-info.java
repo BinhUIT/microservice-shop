@@ -72,4 +72,6 @@ import org.jspecify.annotations.NullMarked;
     // ========= Cloudinary =========
     requires cloudinary.core;
     requires cloudinary.http5;
+    requires spring.kafka;
+    requires spring.messaging;
 }

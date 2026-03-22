@@ -5,29 +5,45 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Component;
 
+import com.cloudinary.Cloudinary;
+
+import lombok.RequiredArgsConstructor;
 import vn.edu.uit.msshop.product.product.adapter.in.web.request.CreateProductRequest;
+
+import vn.edu.uit.msshop.product.product.adapter.in.web.request.ReOrderProductImageRequest;
+import vn.edu.uit.msshop.product.product.adapter.in.web.request.RemoveProductImageRequest;
 import vn.edu.uit.msshop.product.product.adapter.in.web.request.UpdateProductInfoRequest;
 import vn.edu.uit.msshop.product.product.adapter.in.web.response.ProductResponse;
 import vn.edu.uit.msshop.product.product.adapter.in.web.response.ProductVariantResponse;
+import vn.edu.uit.msshop.product.product.application.dto.command.AddImageCommand;
 import vn.edu.uit.msshop.product.product.application.dto.command.CreateProductCommand;
 import vn.edu.uit.msshop.product.product.application.dto.command.CreateSimpleProductCommand;
+import vn.edu.uit.msshop.product.product.application.dto.command.ReOrderProductImageCommand;
+import vn.edu.uit.msshop.product.product.application.dto.command.RemoveImageCommand;
 import vn.edu.uit.msshop.product.product.application.dto.command.UpdateProductInfoCommand;
 import vn.edu.uit.msshop.product.product.application.dto.query.ProductVariantView;
 import vn.edu.uit.msshop.product.product.application.dto.query.ProductView;
+import vn.edu.uit.msshop.product.product.domain.event.images.ImageRemoveSuccess;
 import vn.edu.uit.msshop.product.product.domain.model.NewProductConfiguration;
 import vn.edu.uit.msshop.product.product.domain.model.NewProductVariant;
 import vn.edu.uit.msshop.product.product.domain.model.NewProductVariants;
 import vn.edu.uit.msshop.product.product.domain.model.ProductBrandId;
 import vn.edu.uit.msshop.product.product.domain.model.ProductCategoryId;
 import vn.edu.uit.msshop.product.product.domain.model.ProductId;
+import vn.edu.uit.msshop.product.product.domain.model.ProductImageKey;
+import vn.edu.uit.msshop.product.product.domain.model.ProductImageKeys;
 import vn.edu.uit.msshop.product.product.domain.model.ProductName;
 import vn.edu.uit.msshop.product.product.domain.model.ProductOptions;
 import vn.edu.uit.msshop.product.product.domain.model.ProductPrice;
 import vn.edu.uit.msshop.product.product.domain.model.ProductVersion;
 import vn.edu.uit.msshop.product.shared.adapter.in.web.request.ChangeRequest;
+import vn.edu.uit.msshop.product.product.adapter.in.web.response.ProductImageResponse;
+import vn.edu.uit.msshop.product.product.application.dto.query.ProductImageView;
 
 @Component
+@RequiredArgsConstructor
 public class ProductWebMapper {
+    private final Cloudinary cloudinary;
     public CreateProductCommand toCreateCommand(
             final CreateProductRequest request) {
         final var name = new ProductName(request.name());
@@ -116,5 +132,21 @@ public class ProductWebMapper {
                 view.id(),
                 view.price(),
                 view.traits());
+    }
+
+    public AddImageCommand toCommand(ImageRemoveSuccess event) {
+        return AddImageCommand.builder().key(new ProductImageKey(event.getPublicId())).id(new ProductId(event.getObjectId())).build();
+    }
+    public RemoveImageCommand toCommand(RemoveProductImageRequest request) {
+        return new RemoveImageCommand(new ProductId(request.getProductId()), new ProductImageKey(request.getKey()));
+    }
+    public ReOrderProductImageCommand toCommand(ReOrderProductImageRequest request) {
+        ProductImageKeys keys = new ProductImageKeys(request.getKeys().stream().map(item->new ProductImageKey(item)).toList());
+        return new ReOrderProductImageCommand(new ProductId(request.getProductId()), keys);
+    }
+    public ProductImageResponse toResponse(ProductImageView view) {
+        
+        return new ProductImageResponse(view.getId(),this.cloudinary.url()
+                .generate("products/" + view.getKey()),view.getVersion());
     }
 }

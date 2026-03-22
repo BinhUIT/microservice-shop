@@ -1,0 +1,7 @@
+package vn.edu.uit.msshop.product.product.application.port.in;
+
+import vn.edu.uit.msshop.product.product.application.dto.command.ReOrderProductImageCommand;
+
+public interface ReOrderProductImageUseCase {
+    public void reOrder(ReOrderProductImageCommand command);
+}

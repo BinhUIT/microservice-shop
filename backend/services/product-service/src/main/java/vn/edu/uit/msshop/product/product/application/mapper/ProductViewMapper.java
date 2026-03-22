@@ -4,9 +4,11 @@ import java.util.List;
 
 import org.springframework.stereotype.Component;
 
+import vn.edu.uit.msshop.product.product.application.dto.query.ProductImageView;
 import vn.edu.uit.msshop.product.product.application.dto.query.ProductVariantView;
 import vn.edu.uit.msshop.product.product.application.dto.query.ProductView;
 import vn.edu.uit.msshop.product.product.domain.model.Product;
+import vn.edu.uit.msshop.product.product.domain.model.ProductImageKey;
 import vn.edu.uit.msshop.product.product.domain.model.ProductVariant;
 import vn.edu.uit.msshop.product.product.domain.model.ProductVariants;
 
@@ -41,5 +43,8 @@ public class ProductViewMapper {
                 variant.id().value(),
                 variant.price().value(),
                 variant.traits().unwrap());
+    }
+    public ProductImageView toView(Product p, ProductImageKey key) {
+        return new ProductImageView(p.getId().value(), key.value(),p.getVersion().value());
     }
 }

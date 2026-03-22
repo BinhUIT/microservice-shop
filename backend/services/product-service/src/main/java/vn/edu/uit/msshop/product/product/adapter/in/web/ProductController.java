@@ -1,13 +1,16 @@
 package vn.edu.uit.msshop.product.product.adapter.in.web;
 
 import java.util.UUID;
+import java.util.List;
 
 import org.springframework.hateoas.server.mvc.WebMvcLinkBuilder;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -16,14 +19,20 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import vn.edu.uit.msshop.product.product.adapter.in.web.mapper.ProductWebMapper;
 import vn.edu.uit.msshop.product.product.adapter.in.web.request.CreateProductRequest;
+import vn.edu.uit.msshop.product.product.adapter.in.web.request.ReOrderProductImageRequest;
+import vn.edu.uit.msshop.product.product.adapter.in.web.request.RemoveProductImageRequest;
 import vn.edu.uit.msshop.product.product.adapter.in.web.request.UpdateProductInfoRequest;
 import vn.edu.uit.msshop.product.product.adapter.in.web.response.ProductResponse;
+import vn.edu.uit.msshop.product.product.adapter.in.web.response.ProductImageResponse;
 import vn.edu.uit.msshop.product.product.application.dto.query.ProductView;
 import vn.edu.uit.msshop.product.product.application.port.in.CheckProductExistsUseCase;
 import vn.edu.uit.msshop.product.product.application.port.in.CreateProductUseCase;
 import vn.edu.uit.msshop.product.product.application.port.in.FindProductUseCase;
+import vn.edu.uit.msshop.product.product.application.port.in.ReOrderProductImageUseCase;
+import vn.edu.uit.msshop.product.product.application.port.in.RemoveImageUseCase;
 import vn.edu.uit.msshop.product.product.application.port.in.UpdateProductInfoUseCase;
-
+import vn.edu.uit.msshop.product.product.domain.model.ProductId;
+import vn.edu.uit.msshop.product.product.application.port.in.FindProductImageUseCase;
 @RestController
 @RequestMapping("/products")
 @RequiredArgsConstructor
@@ -33,6 +42,9 @@ public class ProductController {
     private final CreateProductUseCase createUseCase;
     private final UpdateProductInfoUseCase updateInfoUseCase;
     private final ProductWebMapper mapper;
+    private final RemoveImageUseCase removeImageUseCase;
+    private final ReOrderProductImageUseCase reOrderImageUseCase;
+    private final FindProductImageUseCase findImageUseCase;
 
     @GetMapping("/{id}")
     public ResponseEntity<ProductResponse> findById(
@@ -88,6 +100,24 @@ public class ProductController {
         final var view = this.updateInfoUseCase.updateInfo(command);
 
         final var response = this.mapper.toResponse(view);
+        return ResponseEntity.ok(response);
+    }
+    @DeleteMapping("/image")
+    public ResponseEntity<Void> deleteImage(@RequestBody RemoveProductImageRequest request) {
+        final var command = this.mapper.toCommand(request);
+        removeImageUseCase.removeImage(command);
+        return ResponseEntity.noContent().build();
+    }
+    @PutMapping("/re_order")
+    public ResponseEntity<Void> reOrderImage(@RequestBody ReOrderProductImageRequest request) {
+        final var command = this.mapper.toCommand(request);
+        reOrderImageUseCase.reOrder(command);
+        return ResponseEntity.noContent().build();
+    }
+    @GetMapping("/images/{id}")
+    public ResponseEntity<List<ProductImageResponse>> getProductImages(@PathVariable UUID id) {
+        final var result = findImageUseCase.findProductImages(new ProductId(id));
+        final var response = result.stream().map(item->mapper.toResponse(item)).toList();
         return ResponseEntity.ok(response);
     }
 }
